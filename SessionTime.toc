@@ -6,7 +6,7 @@
 ## X-Website: https://www.curseforge.com/wow/addons/session-time
 ## X-Category: Data Export / Miscellaneous
 ## IconTexture: Interface\AddOns\SessionTime\textures\stime-minimap-icon
-## SavedVariables: characters, sessionsTable, sessionsCounter, SessionTimeDB
+## SavedVariables: characters, sessionsTable, sessionsCounter, SessionTimeDB, pendingSession
 
 # External libs
 Libs\libs.xml

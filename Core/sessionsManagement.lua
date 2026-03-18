@@ -2,6 +2,7 @@
 
 mainFrame:RegisterEvent("ADDON_LOADED");
 mainFrame:RegisterEvent("PLAYER_LOGOUT");
+mainFrame:RegisterEvent("PLAYER_LEAVING_WORLD");
 
 local initialSessionDate = date("%m/%d/%y %H:%M:%S");
 
@@ -27,11 +28,19 @@ function mainFrame:OnEvent(event, arg1)
             end
         end
 
-        if characterIdx == -1 then 
-            characters[#characters+1] = currentCharacter; 
+        if characterIdx == -1 then
+            characters[#characters+1] = currentCharacter;
             characterIdx = #characters;
         end
-        
+
+        -- On reload, PLAYER_LEAVING_WORLD saved pendingSession to disk before the UI restarted.
+        -- Commit it now, before UI frames read sessionsTable.
+        if pendingSession and pendingSession[2] and pendingSession[2] > 0 then
+            sessionsCounter = sessionsCounter + 1;
+            sessionsTable[sessionsCounter] = pendingSession;
+            pendingSession = nil;
+        end
+
         CreateHistoryFrame();
         InitializeUserStats();
         CreateCSVFrame();
@@ -39,6 +48,14 @@ function mainFrame:OnEvent(event, arg1)
     elseif event == "PLAYER_LOGOUT" then
         sessionsCounter = sessionsCounter + 1; -- Commit count to memory.
         sessionsTable[sessionsCounter] = {initialSessionDate, sessionTime, characterIdx}; -- Store session time and metadata to disk using the sessionCount (idx) as key.
+        pendingSession = nil; -- Full logout handled; discard the safety copy.
+
+    elseif event == "PLAYER_LEAVING_WORLD" then
+        -- Fires on zone transitions, /reload, and logout.
+        -- Write a safety copy so /reload can recover the session on next ADDON_LOADED.
+        if sessionTime > 0 then
+            pendingSession = {initialSessionDate, sessionTime, characterIdx};
+        end
     end
 end
 
@@ -98,4 +115,9 @@ function CreateCSVFrame()
     STRegisterButtonFrameDisplay(CSVFrameButton, CSVFrame)
 end
 
-mainFrame:SetScript("OnEvent", mainFrame.OnEvent);
+mainFrame:SetScript("OnEvent", function(self, event, ...)
+    local ok, err = pcall(mainFrame.OnEvent, self, event, ...)
+    if not ok then
+        -- silently fail; timer coroutine continues unaffected
+    end
+end);
