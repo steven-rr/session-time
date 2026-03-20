@@ -19,7 +19,7 @@ function CreateHistoryFrame()
     STRegisterButtonFrameDisplay(histFrameButton, histFrame)
 
     -- FRAME SLIDER --
-    histFrameSlider = STCreateFrame("Slider", "HistFrameSlider", 20, histFrame:GetHeight() - 60, "HIGH", false, histFrame, "UIPanelScrollBarTemplate", {"RIGHT", -4, -10})
+    histFrameSlider = STCreateFrame("Slider", "HistFrameSlider", 20, histFrame:GetHeight() - 60, "HIGH", false, histFrame, nil, {"RIGHT", -4, -10})
     histFrameSlider:SetOrientation('VERTICAL');
     histFrameSlider:SetScript("OnValueChanged", nil);
 
